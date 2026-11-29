@@ -1,7 +1,7 @@
 import { BasesView, Keymap, TFile, setIcon, type App, type BasesAllOptions, type PaneType, type BasesEntry, type BasesPropertyId, type HoverParent, type HoverPopover, type QueryController } from 'obsidian';
 import { barText, cardStatuses, chooseCover, chooseImage, imageAspect, pagesLabel, turnTarget, wheelGesture, type CoverChoice, type Crop, type WheelGesture } from './cover';
 import { coverImage, decodeImage } from './image';
-import { FREE_MAX_COVERS, isPro, onProChange, proNotice } from './pro';
+import { FREE_MAX_COVERS, canPitchPro, isPro, onProChange, proGoUrl, proNotice } from './pro';
 import type PdfCoverCardsPlugin from './main';
 
 export const VIEW_ID = 'pdf-cover-cards';
@@ -207,8 +207,19 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		bar.createSpan({ text: barText(entries, withPdf, withImage) });
 		if (locked > 0) {
 			bar.createSpan({ cls: 'pdf-cover-cards-limit', text: `The free version draws the first ${FREE_MAX_COVERS} PDF covers. ${locked} more ${locked === 1 ? 'cover is' : 'covers are'} not drawn.` });
+			if (canPitchPro()) {
+				const card = el.createDiv({ cls: 'pdf-cover-cards-pro-card' });
+				card.createSpan({ text: `Free draws up to ${FREE_MAX_COVERS} PDF covers. Pro lifts the cap and caches unlimited covers.` });
+				card.createEl('a', {
+					cls: 'pdf-cover-cards-pro-link',
+					text: 'Get Pro',
+					attr: { href: proGoUrl('cover-limit'), target: '_blank', rel: 'noopener' },
+				});
+			}
 		}
 		if (!isPro()) return;
+		const cacheBtn = bar.createEl('button', { cls: 'pdf-cover-cards-cache', text: 'Cache all covers', attr: { type: 'button' } });
+		cacheBtn.addEventListener('click', () => void this.plugin.cacheAllCovers(this));
 		const b = bar.createEl('button', { cls: 'pdf-cover-cards-export', text: 'Export contact sheet' });
 		b.addEventListener('click', () => void this.plugin.exportSheet(this));
 	}
@@ -222,7 +233,13 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		if (state.status !== 'waiting') {
 			coverEl.addClass('is-placeholder');
 			setIcon(coverEl.createDiv({ cls: 'pdf-cover-card-icon' }), choice ? 'lock' : 'file-text');
-			if (state.status === 'locked') coverEl.createDiv({ cls: 'pdf-cover-card-note', text: 'Pro draws this cover' });
+			if (state.status === 'locked') {
+				coverEl.createDiv({ cls: 'pdf-cover-card-note', text: 'Pro draws this cover' });
+				coverEl.addEventListener('click', (evt) => {
+					evt.stopPropagation();
+					PdfCoverView.needsPro('Drawing more than 30 PDF covers', 'locked-card');
+				});
+			}
 		} else coverEl.addClass('is-loading');
 		const body = card.createDiv({ cls: 'pdf-cover-card-body' });
 		body.createDiv({ cls: 'pdf-cover-card-title', text: file.extension === 'md' ? file.basename : file.name });
@@ -445,8 +462,8 @@ export class PdfCoverView extends BasesView implements HoverParent {
 	}
 
 	/** Shows a notice that a feature needs Pro. */
-	static needsPro(feature: string): void {
-		proNotice(`${feature} is a pro feature.`);
+	static needsPro(feature: string, surface = 'notice'): void {
+		proNotice(`${feature} is a pro feature.`, surface);
 	}
 }
 

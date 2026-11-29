@@ -200,6 +200,14 @@ export class CoverRenderer {
 		}
 	}
 
+	/** Number of saved cover image files (.jpg) currently in the disk cache folder. */
+	async savedCount(): Promise<number> {
+		const adapter = this.app.vault.adapter;
+		if (!(await adapter.exists(this.diskFolder))) return 0;
+		const list = await adapter.list(this.diskFolder);
+		return list.files.filter((f) => f.endsWith('.jpg')).length;
+	}
+
 	/** Deletes the saved covers folder and empties the memory cache. Returns the number of files removed. */
 	async clear(): Promise<number> {
 		this.memory.clear();

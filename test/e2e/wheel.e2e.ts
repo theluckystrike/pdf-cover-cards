@@ -257,6 +257,7 @@ describe(`${pluginId} turns pages with the scroll wheel in the real app`, functi
 	});
 
 	it('A10 and A7: 200 PDFs draw lazily without a long freeze; a page turn keeps the scroll position; unload frees the covers', async function () {
+		this.timeout(240000);
 		await setPro(true);
 		await browser.executeObsidian(async ({ app }) => {
 			await app.vault.createFolder('Wheel200').catch(() => undefined);

@@ -1,6 +1,6 @@
 {
 	"name": "pdf-cover-cards",
-	"version": "1.5.4",
+	"version": "1.5.5",
 	"private": true,
 	"description": "Shows the first page, or a chosen page, of the PDF linked from each note as the card cover in a Bases view.",
 	"main": "main.js",
@@ -31,7 +31,7 @@
 		"@wdio/mocha-framework": "^9.32.0",
 		"esbuild": "^0.28.2",
 		"eslint": "^9.39.5",
-		"eslint-plugin-obsidianmd": "^0.4.2",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"globals": "^17.13.0",
 		"happy-dom": "^20.14.6",
 		"jiti": "^2.7.0",

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import PdfCoverCardsPlugin from '../src/main';
 import { VIEW_ID, viewOptions } from '../src/view';
-import { FREE_MAX_COVERS, PRO_UI, SPONSORS, bindPro, isPro, onProChange, resetPro } from '../src/pro';
+import { FREE_MAX_COVERS, PRO_UI, SPONSORS, bindPro, canPitchPro, isPro, onProChange, proGoUrl, resetPro } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 import manifest from '../manifest.json';
 
@@ -87,5 +87,26 @@ describe('pro facade', () => {
 		expect(FREE_MAX_COVERS).toBe(30);
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, scope: 'read:user' });
 		expect(PRO_UI.priceText).toBe('Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.');
+	});
+
+	it('builds measured /pro/go URLs and gates cacheAllCovers on Pro', async () => {
+		expect(proGoUrl('cover-limit')).toBe('https://notemods.com/pro/go?p=pdf-cover-cards&s=cover-limit');
+		expect(proGoUrl('cache-command')).toBe('https://notemods.com/pro/go?p=pdf-cover-cards&s=cache-command');
+		expect(canPitchPro()).toBe(true);
+		const app = App.createConfigured__({ files: { 'notes/a.md': '# Hello world' } });
+		const plugin = new PdfCoverCardsPlugin(app as never, manifest as never);
+		const fillAll = vi.fn().mockResolvedValue(undefined);
+		const fakeView = {
+			fillAll,
+			cards: Array.from({ length: 35 }, (_, i) => ({ choice: { path: `p${i}.pdf`, page: 1, from: 'link' }, status: 'drawn' })),
+		};
+		// Free: refused and fillAll is not called.
+		expect(await plugin.cacheAllCovers(fakeView as never)).toBe(0);
+		expect(fillAll).not.toHaveBeenCalled();
+		// Pro: lifts cap and caches all 35 PDF covers.
+		bindPro(fakeManager(true) as never);
+		expect(canPitchPro()).toBe(false);
+		expect(await plugin.cacheAllCovers(fakeView as never)).toBe(35);
+		expect(fillAll).toHaveBeenCalledTimes(1);
 	});
 });

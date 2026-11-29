@@ -59,6 +59,16 @@ export default class PdfCoverCardsPlugin extends Plugin {
 			},
 		});
 		this.addCommand({
+			id: 'cache-all-covers',
+			name: 'Cache all covers in this view',
+			checkCallback: (checking) => {
+				const view = this.targetView();
+				if (!view) return false;
+				if (!checking) void this.cacheAllCovers(view);
+				return true;
+			},
+		});
+		this.addCommand({
 			id: 'clear-saved-covers',
 			name: 'Clear saved covers',
 			callback: async () => {
@@ -114,6 +124,25 @@ export default class PdfCoverCardsPlugin extends Plugin {
 	targetView(): PdfCoverView | null {
 		const open = [...this.views].filter((v) => v.cards.length > 0);
 		return open.find((v) => v.isActive()) ?? open[open.length - 1] ?? null;
+	}
+
+	/**
+	 * Pro: lifts the 30-cover cap and draws + caches every PDF cover in the active view (including off-screen cards).
+	 * Returns the number of drawn PDF covers in the view.
+	 */
+	async cacheAllCovers(view: PdfCoverView): Promise<number> {
+		if (!isPro()) {
+			PdfCoverView.needsPro('Unlimited cached covers', 'cache-command');
+			return 0;
+		}
+		await view.fillAll();
+		const drawn = view.cards.filter((c) => c.choice !== null && c.status === 'drawn').length;
+		if (drawn === 0) {
+			new Notice('No PDF covers to cache in this view.');
+			return 0;
+		}
+		new Notice(`Cached ${drawn} PDF ${drawn === 1 ? 'cover' : 'covers'} for this view.`);
+		return drawn;
 	}
 
 	/**

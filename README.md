@@ -6,7 +6,7 @@ It uses core Bases to select, filter and sort notes, and the PDF reader of Obsid
 
 <img src="https://raw.githubusercontent.com/theluckystrike/pdf-cover-cards/HEAD/docs/pdf-cover-cards.gif" alt="A library base shown as cards with PDF covers, then the PDF files as cards, then papers cropped to the top half" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=pdf-cover-cards) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=pdf-cover-cards).
+Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=pdf-cover-cards) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=pdf-cover-cards).
 
 ## Quick start
 
@@ -103,9 +103,9 @@ Export the drawn covers of the view, image covers too, to a PNG image with the n
 
 The free version draws the first 30 PDF covers in a view. Image covers, `#page=N`, embeds and live updates are free.
 
-Pro draws PDF covers on every card, crops covers to the top, saves drawn covers so large bases open fast, and exports PNG contact sheets. To get it:
+Pro draws PDF covers on every card, crops covers to the top, saves unlimited drawn covers so large bases open fast (including the "Cache all covers in this view" command), and exports PNG contact sheets. To get it:
 
-1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=pdf-cover-cards). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=pdf-cover-cards). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of PDF Cover Cards and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -148,11 +148,11 @@ The core Cards layout shows nothing for a PDF link. This plugin draws the PDF pa
 
 ### How fast is it?
 
-It draws only covers near the screen, with two PDFs at a time by default. The first open after app start is slower, as Obsidian loads its PDF reader.
+It draws covers near the screen, two PDFs at a time by default. The first open is slower while Obsidian loads its PDF reader.
 
 ### Which PDFs work?
 
-Each PDF that the Obsidian PDF viewer opens. A damaged or locked PDF shows a short message on its card.
+Any PDF Obsidian opens. Damaged or locked PDFs show a short message.
 
 ## Payment, account and network
 
@@ -160,7 +160,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=pdf-cover-cards. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=pdf-cover-cards&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, PDF Cover Cards makes no network requests. Sign in uses the GitHub device flow. PDF Cover Cards sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 
