@@ -142,17 +142,16 @@ The plugin settings tab has the Pro section and these settings:
 
 No. It only reads them. The contact sheet export makes new PNG files. Saved covers go into the plugin folder.
 
-### How is this different from the core Cards layout?
+## NoteMods Pro
 
-The core Cards layout shows nothing for a PDF link. This plugin draws the PDF page, and it shows an image on cards without a PDF.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### How fast is it?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-It draws covers near the screen, two PDFs at a time by default. The first open is slower while Obsidian loads its PDF reader.
-
-### Which PDFs work?
-
-Any PDF Obsidian opens. Damaged or locked PDFs show a short message.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
@@ -173,7 +172,3 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 Plugin page: [pdf-cover-cards](https://notemods.com/plugins/pdf-cover-cards/).
 
 Report bugs and feature requests in this repository's GitHub issues.
-
-## Community
-
-Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
