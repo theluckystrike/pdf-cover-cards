@@ -223,6 +223,7 @@ async function drawSheet(app: App, cards: PdfCoverView['cards'], aspects: number
 			}
 			if (!img) continue;
 			await img.decode();
+			if (!(img.naturalWidth > 0 && img.naturalHeight > 0)) continue;
 			// The top part of the image that the card shows: all of a PDF cover, the cropped top of an image cover.
 			const height = Math.min(img.naturalHeight, img.naturalWidth * card.aspect);
 			ctx.drawImage(img, 0, 0, img.naturalWidth, height, cell.x, cell.y, SHEET.cell, cell.coverHeight);

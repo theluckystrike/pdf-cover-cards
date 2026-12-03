@@ -6,7 +6,7 @@ It uses core Bases to select, filter and sort notes, and the PDF reader of Obsid
 
 <img src="https://raw.githubusercontent.com/theluckystrike/pdf-cover-cards/HEAD/docs/pdf-cover-cards.gif" alt="A library base shown as cards with PDF covers, then the PDF files as cards, then papers cropped to the top half" width="720">
 
-Pro costs $29 once or $9 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=pdf-cover-cards) or [$29 once offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=pdf-cover-cards).
+Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=pdf-cover-cards) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=pdf-cover-cards) on GitHub Sponsors.
 
 ## Quick start
 
@@ -103,9 +103,9 @@ Export the drawn covers of the view, image covers too, to a PNG image with the n
 
 The free version draws the first 30 PDF covers in a view. Image covers, `#page=N`, embeds and live updates are free.
 
-Pro draws PDF covers on every card, crops covers to the top, saves unlimited drawn covers so large bases open fast (including the "Cache all covers in this view" command), and exports PNG contact sheets. To get it:
+Pro draws PDF covers on every card, crops covers to the top, saves unlimited drawn covers so large bases open fast (including the "Cache all covers in this view" command), and exports PNG contact sheets. Follow these steps to activate Pro.
 
-1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=pdf-cover-cards). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor through GitHub Sponsors for [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=pdf-cover-cards) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=pdf-cover-cards). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of PDF Cover Cards and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -129,7 +129,7 @@ Bases saves the view options with each view in the base file.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/pdf-cover-cards/HEAD/docs/settings.png" alt="The plugin settings with the Pro section, cover sharpness, parallel drawing and saved covers" width="720">
 
-The plugin settings tab has the Pro section and these settings:
+The plugin settings tab has the Pro section and these settings.
 
 - "Cover sharpness" is from 1 (fastest) to 3. The default, 2, is sharp on high-density screens.
 - "PDFs drawn at the same time" is from 1 to 4, default 2.
@@ -151,7 +151,8 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 | Free | $0 | Core features with no account required |
 | NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
 
-Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.

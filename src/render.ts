@@ -131,7 +131,11 @@ export class CoverRenderer {
 			if (!(await adapter.exists(name)) && !(await adapter.exists(meta))) return null;
 			const info = JSON.parse(await adapter.read(meta)) as Partial<Record<'page' | 'pages' | 'aspect', unknown>>;
 			const { page, pages, aspect } = info;
-			if (typeof page !== 'number' || typeof pages !== 'number' || typeof aspect !== 'number' || !(aspect > 0)) throw new Error('Invalid cover metadata');
+			if (
+				typeof page !== 'number' || !Number.isInteger(page) || page < 1 ||
+				typeof pages !== 'number' || !Number.isInteger(pages) || pages < 1 || page > pages ||
+				typeof aspect !== 'number' || !Number.isFinite(aspect) || !(aspect > 0)
+			) throw new Error('Invalid cover metadata');
 			const blob = new Blob([await adapter.readBinary(name)], { type: 'image/jpeg' });
 			const cover = { blob, page, pages, aspect };
 			await this.validate(cover);
@@ -178,7 +182,9 @@ export class CoverRenderer {
 		const pdfjs = (await loadPdfJs()) as PdfJs;
 		const doc = await pdfjs.getDocument({ data: await this.app.vault.readBinary(r.file) }).promise;
 		try {
-			const pageNo = Math.min(Math.max(1, r.page), doc.numPages);
+			if (!Number.isInteger(doc.numPages) || doc.numPages < 1) throw new Error('PDF has no pages');
+			const requested = Number.isInteger(r.page) && r.page >= 1 ? r.page : 1;
+			const pageNo = Math.min(requested, doc.numPages);
 			const page = await doc.getPage(pageNo);
 			const unit = page.getViewport({ scale: 1 });
 			const box = coverBox(unit, r.width, this.ratio(), r.crop);

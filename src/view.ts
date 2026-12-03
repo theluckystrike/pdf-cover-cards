@@ -101,9 +101,14 @@ export class PdfCoverView extends BasesView implements HoverParent {
 
 	onunload(): void {
 		this.plugin.views.delete(this);
-		if (this.timer !== null) window.clearTimeout(this.timer);
+		if (this.timer !== null) {
+			window.clearTimeout(this.timer);
+			this.timer = null;
+		}
 		this.token++;
 		this.observer?.disconnect();
+		this.observer = null;
+		this.gesture = null;
 		this.revoke();
 	}
 

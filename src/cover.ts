@@ -181,7 +181,7 @@ export const MAX_AREA = 2048 * 2048;
  */
 export function coverBox(page: { width: number; height: number }, cssWidth: number, pixelRatio: number, crop: Crop): CoverBox {
 	if (!(page.width > 0 && page.height > 0 && Number.isFinite(page.width) && Number.isFinite(page.height))) throw new Error('page size must be finite and positive');
-	if (!(cssWidth > 0)) throw new Error('cssWidth must be positive');
+	if (!(cssWidth > 0 && Number.isFinite(cssWidth))) throw new Error('cssWidth must be finite and positive');
 	const ratio = Math.min(3, Math.max(1, Number.isFinite(pixelRatio) ? pixelRatio : 1));
 	let scale = (cssWidth * ratio) / page.width;
 	const share = cropShare(crop);
@@ -195,7 +195,9 @@ export function coverBox(page: { width: number; height: number }, cssWidth: numb
 /** Number of cards that get a cover: all with Pro, else the first `freeMax`. */
 export function coverSlots(cards: number, pro: boolean, freeMax: number): number {
 	if (!Number.isInteger(cards) || cards < 0) throw new Error('cards must be a whole number >= 0');
-	return pro ? cards : Math.min(cards, Math.max(0, freeMax));
+	if (pro) return cards;
+	const max = Number.isFinite(freeMax) ? Math.max(0, Math.floor(freeMax)) : freeMax === Infinity ? cards : 0;
+	return Math.min(cards, max);
 }
 
 /** Cache key of a drawn cover. The file mtime and size make an edited PDF draw again. */
@@ -224,7 +226,7 @@ export class LruCache<V> {
 	private used = 0;
 
 	constructor(private readonly budget: number) {
-		if (!(budget > 0)) throw new Error('budget must be positive');
+		if (!(budget > 0 && Number.isFinite(budget))) throw new Error('budget must be finite and positive');
 	}
 
 	get bytes(): number {
@@ -245,7 +247,7 @@ export class LruCache<V> {
 
 	set(key: string, value: V, bytes: number): void {
 		this.delete(key);
-		if (bytes > this.budget) return;
+		if (!Number.isFinite(bytes) || bytes < 0 || bytes > this.budget) return;
 		this.map.set(key, { value, bytes });
 		this.used += bytes;
 		for (const [k, v] of this.map) {
@@ -288,7 +290,7 @@ export interface SheetLayout {
  * Every row is as tall as its tallest cover.
  */
 export function sheetLayout(aspects: number[], columns: number, cell: number, gap: number, titleHeight: number): SheetLayout {
-	if (!(columns >= 1 && cell > 0 && gap >= 0 && titleHeight >= 0)) throw new Error('bad sheet size');
+	if (!(columns >= 1 && Number.isFinite(columns) && cell > 0 && Number.isFinite(cell) && gap >= 0 && Number.isFinite(gap) && titleHeight >= 0 && Number.isFinite(titleHeight))) throw new Error('bad sheet size');
 	const cols = Math.min(Math.floor(columns), Math.max(1, aspects.length));
 	const cells: SheetCell[] = [];
 	let y = gap;
@@ -307,6 +309,7 @@ export function sheetLayout(aspects: number[], columns: number, cell: number, ga
  * index ranges into `aspects`.
  */
 export function sheetParts(aspects: number[], columns: number, cell: number, gap: number, titleHeight: number, maxHeight: number): [number, number][] {
+	if (!(columns >= 1 && Number.isFinite(columns) && cell > 0 && Number.isFinite(cell) && gap >= 0 && Number.isFinite(gap) && titleHeight >= 0 && Number.isFinite(titleHeight) && maxHeight > 0)) throw new Error('bad sheet size');
 	const cols = Math.min(Math.floor(columns), Math.max(1, aspects.length));
 	const parts: [number, number][] = [];
 	let start = 0;
@@ -368,10 +371,11 @@ export function wheelPixels(e: WheelInput): number {
  * each event. The sum starts again when the direction changes and after a step.
  */
 export function wheelTurn(carry: number, pixels: number, threshold = WHEEL_STEP): { step: number; carry: number } {
+	const limit = Number.isFinite(threshold) && threshold > 0 ? threshold : WHEEL_STEP;
 	if (!Number.isFinite(pixels) || pixels === 0) return { step: 0, carry: Number.isFinite(carry) ? carry : 0 };
 	const base = Number.isFinite(carry) && Math.sign(carry) === Math.sign(pixels) ? carry : 0;
 	const sum = base + pixels;
-	if (Math.abs(sum) >= threshold) return { step: Math.sign(sum), carry: 0 };
+	if (Math.abs(sum) >= limit) return { step: Math.sign(sum), carry: 0 };
 	return { step: 0, carry: sum };
 }
 

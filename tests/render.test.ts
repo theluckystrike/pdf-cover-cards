@@ -88,6 +88,19 @@ describe('saved covers', () => {
 		warn.mockRestore();
 	});
 
+	it('evicts saved metadata with out-of-range page or nonfinite aspect', async () => {
+		const { app, renderer, draw, drawn, request } = setup();
+		await renderer.cover(request);
+		const meta = (await app.vault.adapter.list(renderer.diskFolder)).files.find((f) => f.endsWith('.json'))!;
+		await app.vault.adapter.write(meta, JSON.stringify({ page: 5, pages: 4, aspect: 1.4 }));
+		renderer.memory.clear();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		await expect(renderer.cover(request)).resolves.toBe(drawn);
+		expect(draw).toHaveBeenCalledTimes(2);
+		expect(renderer.fromDisk).toBe(0);
+		warn.mockRestore();
+	});
+
 	it('reads a good saved cover without drawing', async () => {
 		const { renderer, draw, request } = setup();
 		await renderer.cover(request);

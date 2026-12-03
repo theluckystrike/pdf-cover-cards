@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LruCache, MAX_AREA, MAX_SIDE, cacheKey, chooseCover, coverBox, coverFileName, coverSlots, cropShare, fnv1a, pageOf, pagesLabel, sheetLayout, sheetParts, type CoverInput } from '../src/cover';
+import { LruCache, MAX_AREA, MAX_SIDE, cacheKey, chooseCover, coverBox, coverFileName, coverSlots, cropShare, fnv1a, pageOf, pagesLabel, sheetLayout, sheetParts, wheelTurn, type CoverInput } from '../src/cover';
 
 const files = new Set(['Papers/Attention.pdf', 'Papers/Notes.pdf', 'Scans/Book scan.pdf', 'cover.png', 'Papers/Other.md']);
 /** Resolves a link path the way the vault does for these tests: exact path, or a unique file name. */
@@ -88,6 +88,7 @@ describe('coverBox', () => {
 	it('throws on a zero-size page or width', () => {
 		expect(() => coverBox({ width: 0, height: 1 }, 100, 1, 'page')).toThrow();
 		expect(() => coverBox(a4, 0, 1, 'page')).toThrow();
+		expect(() => coverBox(a4, Number.POSITIVE_INFINITY, 1, 'page')).toThrow();
 	});
 });
 
@@ -97,6 +98,8 @@ describe('coverSlots', () => {
 		expect(coverSlots(45, false, 30)).toBe(30);
 		expect(coverSlots(45, true, 30)).toBe(45);
 		expect(coverSlots(0, false, 30)).toBe(0);
+		expect(coverSlots(10, false, Number.NaN)).toBe(0);
+		expect(coverSlots(10, false, Number.POSITIVE_INFINITY)).toBe(10);
 		expect(() => coverSlots(-1, false, 30)).toThrow();
 	});
 });
@@ -148,6 +151,18 @@ describe('LruCache', () => {
 		c.clear();
 		expect(c.size).toBe(0);
 		expect(() => new LruCache(0)).toThrow();
+		expect(() => new LruCache(Number.POSITIVE_INFINITY)).toThrow();
+	});
+
+	it('ignores NaN, negative and nonfinite byte sizes without corrupting usage', () => {
+		const c = new LruCache<string>(10);
+		c.set('a', 'A', 4);
+		c.set('bad-nan', 'X', Number.NaN);
+		c.set('bad-neg', 'Y', -5);
+		c.set('bad-inf', 'Z', Number.POSITIVE_INFINITY);
+		expect(c.get('a')).toBe('A');
+		expect(c.size).toBe(1);
+		expect(c.bytes).toBe(4);
 	});
 });
 
@@ -195,6 +210,21 @@ describe('sheetParts', () => {
 
 	it('gives a row that is taller than the limit a sheet of its own', () => {
 		expect(sheetParts([1, 100, 1], 1, 240, 24, 36, 12000)).toEqual([[0, 1], [1, 2], [2, 3]]);
+	});
+
+	it('throws on invalid sheet dimensions instead of looping forever', () => {
+		expect(() => sheetParts([1], 0, 240, 24, 36, 12000)).toThrow();
+		expect(() => sheetParts([1], Number.NaN, 240, 24, 36, 12000)).toThrow();
+		expect(() => sheetParts([1], 1, 240, 24, 36, 0)).toThrow();
+		expect(() => sheetLayout([1], Number.POSITIVE_INFINITY, 100, 0, 0)).toThrow();
+	});
+});
+
+describe('wheelTurn', () => {
+	it('falls back to the default threshold when given a bad threshold', () => {
+		expect(wheelTurn(0, 60, Number.NaN)).toEqual({ step: 1, carry: 0 });
+		expect(wheelTurn(0, 30, 0)).toEqual({ step: 0, carry: 30 });
+		expect(wheelTurn(0, -60, -10)).toEqual({ step: -1, carry: 0 });
 	});
 });
 
