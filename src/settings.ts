@@ -1,5 +1,5 @@
 import { Notice, PluginSettingTab, type Setting, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { proNoticeKind, renderProValueCard, sponsorsSettingItems } from './license/github-obsidian';
 import { FREE_MAX_COVERS, PRO_UI, isPro } from './pro';
 import type PdfCoverCardsPlugin from './main';
 import { helloSettingItems } from './hello/settings';
@@ -48,6 +48,23 @@ export class PdfCoverCardsSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'pdf-cover-cards',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'PDF covers drawn on every card with no 30-card view limit',
+							'Top-crop framing and disk cover cache for fast-loading large bases',
+							'PNG contact sheet export split automatically for large views',
+						],
+					});
+				},
+			},
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
 				name: 'Cover sharpness',
