@@ -20,13 +20,18 @@ describe('concurrent cover fills', () => {
 		const view = Object.assign(Object.create(PdfCoverView.prototype) as PdfCoverView, {
 			app, cards: [card], token: 1, urls: [], plugin: { renderer: { cover }, settings: { saveCovers: false } }, options: () => opts });
 		await view.fill(card, 1, opts);
+		expect(card.pageControls?.getAttribute('role')).toBe('group');
+		expect(card.pageControls?.getAttribute('aria-label')).toBe('PDF page navigation');
 		expect(card.pageControls?.querySelector('button')?.disabled).toBe(true);
+		expect(card.pageControls?.querySelector('button')?.getAttribute('aria-label')).toBe('Previous page (page 1 of 2)');
 		const next = card.pageControls!.querySelectorAll('button')[1]!;
+		expect(next.getAttribute('aria-label')).toBe('Next page (page 1 of 2)');
 		next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		next.click();
 		await vi.waitFor(() => expect(card.status).toBe('drawn'));
 		expect(card.choice?.page).toBe(2);
 		expect(card.openEl?.textContent).toBe('Open at page 2');
+		expect(card.openEl?.getAttribute('aria-label')).toBe('Open PDF at page 2');
 		expect(card.coverEl.querySelectorAll('img')).toHaveLength(1);
 		expect(card.pageControls?.querySelectorAll('button')[1]?.disabled).toBe(true);
 		expect(open).not.toHaveBeenCalled();
@@ -117,8 +122,38 @@ describe('concurrent cover fills', () => {
 		});
 		await view.fill(card, 1, opts);
 		expect(openEl.textContent).toBe('Open at page 4');
+		expect(openEl.getAttribute('aria-label')).toBe('Open PDF at page 4');
 		openEl.click();
 		expect(open).toHaveBeenCalledWith(expect.objectContaining({ path: 'Manual.pdf', page: 4 }), false);
 		URL.revokeObjectURL(coverEl.querySelector('img')!.src);
+	});
+
+	it('turns pages with ArrowRight and ArrowLeft on a focused multi-page card and sets card ARIA attributes', async () => {
+		const app = App.createConfigured__({ files: { 'Manual.pdf': '' } });
+		const file = app.vault.getFileByPath('Manual.pdf')!;
+		const grid = document.createElement('div');
+		const changePage = vi.fn(async () => {});
+		const view = Object.assign(Object.create(PdfCoverView.prototype) as PdfCoverView, {
+			app,
+			config: { getDisplayName: (p: string) => p },
+			changePage,
+		});
+		const state = (view as unknown as {
+			card: (g: HTMLElement, e: { file: unknown; getValue: () => null }, c: { path: string; page: number; from: 'self' }, img: null, s: 'waiting', o: never[]) => CardState;
+		}).card(grid, { file, getValue: () => null }, { path: 'Manual.pdf', page: 1, from: 'self' }, null, 'waiting', []);
+		state.pages = 3;
+		const cardEl = grid.querySelector<HTMLElement>('.pdf-cover-card')!;
+		expect(cardEl.getAttribute('role')).toBe('article');
+		expect(cardEl.getAttribute('aria-label')).toBe('Manual.pdf');
+
+		const right = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true });
+		cardEl.dispatchEvent(right);
+		expect(right.defaultPrevented).toBe(true);
+		expect(changePage).toHaveBeenCalledWith(state, 1);
+
+		const left = new KeyboardEvent('keydown', { key: 'ArrowLeft', cancelable: true });
+		cardEl.dispatchEvent(left);
+		expect(left.defaultPrevented).toBe(true);
+		expect(changePage).toHaveBeenCalledWith(state, -1);
 	});
 });

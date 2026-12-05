@@ -30,6 +30,8 @@ describe('Open at page button', () => {
 		const open = vi.fn();
 		const button = openPdfButton(card, { path: 'Manual.pdf', page: 3, from: 'property' }, open);
 		expect(button.textContent).toBe('Open at page 3');
+		expect(button.getAttribute('type')).toBe('button');
+		expect(button.getAttribute('aria-label')).toBe('Open PDF at page 3');
 		button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 		expect(onCard).not.toHaveBeenCalled();

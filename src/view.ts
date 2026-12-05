@@ -25,7 +25,11 @@ export async function openPdfAt(app: App, choice: CoverChoice, newLeaf: PaneType
 
 /** Adds the "Open at page N" button. Its click and its Enter key stay on the button, so the card does not also open the note. */
 export function openPdfButton(parent: HTMLElement, choice: CoverChoice, open: (choice: CoverChoice, newLeaf: PaneType | boolean) => void): HTMLButtonElement {
-	const button = parent.createEl('button', { cls: 'pdf-cover-card-open-pdf', text: `Open at page ${choice.page}` });
+	const button = parent.createEl('button', {
+		cls: 'pdf-cover-card-open-pdf',
+		text: `Open at page ${choice.page}`,
+		attr: { type: 'button', 'aria-label': `Open PDF at page ${choice.page}` },
+	});
 	button.addEventListener('keydown', (evt) => {
 		if (evt.key === 'Enter') evt.stopPropagation();
 	});
@@ -208,7 +212,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 	}
 
 	private drawBar(el: HTMLElement, entries: number, withPdf: number, withImage: number, locked: number): void {
-		const bar = el.createDiv({ cls: 'pdf-cover-cards-bar' });
+		const bar = el.createDiv({ cls: 'pdf-cover-cards-bar', attr: { role: 'toolbar', 'aria-label': 'PDF cover controls' } });
 		bar.createSpan({ text: barText(entries, withPdf, withImage) });
 		if (locked > 0) {
 			bar.createSpan({ cls: 'pdf-cover-cards-limit', text: `The free version draws the first ${FREE_MAX_COVERS} PDF covers. ${locked} more ${locked === 1 ? 'cover is' : 'covers are'} not drawn.` });
@@ -223,15 +227,16 @@ export class PdfCoverView extends BasesView implements HoverParent {
 			}
 		}
 		if (!isPro()) return;
-		const cacheBtn = bar.createEl('button', { cls: 'pdf-cover-cards-cache', text: 'Cache all covers', attr: { type: 'button' } });
+		const cacheBtn = bar.createEl('button', { cls: 'pdf-cover-cards-cache', text: 'Cache all covers', attr: { type: 'button', 'aria-label': 'Cache all covers' } });
 		cacheBtn.addEventListener('click', () => void this.plugin.cacheAllCovers(this));
-		const b = bar.createEl('button', { cls: 'pdf-cover-cards-export', text: 'Export contact sheet' });
+		const b = bar.createEl('button', { cls: 'pdf-cover-cards-export', text: 'Export contact sheet', attr: { type: 'button', 'aria-label': 'Export contact sheet' } });
 		b.addEventListener('click', () => void this.plugin.exportSheet(this));
 	}
 
 	private card(grid: HTMLElement, entry: BasesEntry, choice: CoverChoice | null, image: string | null, status: CardState['status'], order: BasesPropertyId[]): CardState {
 		const file = entry.file;
-		const card = grid.createDiv({ cls: 'pdf-cover-card', attr: { 'data-path': file.path, tabindex: '0' } });
+		const title = file.extension === 'md' ? file.basename : file.name;
+		const card = grid.createDiv({ cls: 'pdf-cover-card', attr: { 'data-path': file.path, tabindex: '0', role: 'article', 'aria-label': title } });
 		const coverEl = card.createDiv({ cls: 'pdf-cover-card-cover' });
 		coverEl.style.setProperty('--pdf-cover-cards-aspect', String(PLACEHOLDER_ASPECT));
 		const state: CardState = { file, choice, image, coverEl, slot: status === 'waiting', status, aspect: PLACEHOLDER_ASPECT, pages: 0 };
@@ -247,7 +252,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 			}
 		} else coverEl.addClass('is-loading');
 		const body = card.createDiv({ cls: 'pdf-cover-card-body' });
-		body.createDiv({ cls: 'pdf-cover-card-title', text: file.extension === 'md' ? file.basename : file.name });
+		body.createDiv({ cls: 'pdf-cover-card-title', text: title });
 		for (const p of order) {
 			const v = entry.getValue(p);
 			const text = v && v.isTruthy() ? v.toString() : '';
@@ -259,7 +264,14 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		const open = (evt: MouseEvent | KeyboardEvent) => void this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(file);
 		card.addEventListener('click', open);
 		card.addEventListener('keydown', (evt) => {
-			if (evt.key === 'Enter') open(evt);
+			if (evt.key === 'Enter') {
+				open(evt);
+				return;
+			}
+			if (evt.target === card && state.pages >= 2 && (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight')) {
+				evt.preventDefault();
+				void this.changePage(state, evt.key === 'ArrowRight' ? 1 : -1);
+			}
 		});
 		if (choice) state.openEl = openPdfButton(body, choice, (c, newLeaf) => void openPdfAt(this.app, c, newLeaf));
 		card.addEventListener('mouseover', (event) => {
@@ -307,6 +319,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 			if (cover.page !== card.choice.page) {
 				card.choice.page = cover.page;
 				card.openEl?.setText(`Open at page ${cover.page}`);
+				card.openEl?.setAttribute('aria-label', `Open PDF at page ${cover.page}`);
 			}
 			this.drawPageControls(card);
 		} catch (e) {
@@ -364,10 +377,13 @@ export class PdfCoverView extends BasesView implements HoverParent {
 	private drawPageControls(card: CardState): void {
 		card.pageControls?.remove();
 		if (card.pages < 2 || !card.openEl?.parentElement || !card.choice) return;
-		const controls = card.openEl.parentElement.createDiv({ cls: 'pdf-cover-card-navigation' });
+		const controls = card.openEl.parentElement.createDiv({ cls: 'pdf-cover-card-navigation', attr: { role: 'group', 'aria-label': 'PDF page navigation' } });
 		card.pageControls = controls;
 		for (const [step, label] of [[-1, 'Previous page'], [1, 'Next page']] as const) {
-			const button = controls.createEl('button', { text: label, attr: { type: 'button' } });
+			const button = controls.createEl('button', {
+				text: label,
+				attr: { type: 'button', 'aria-label': `${label} (page ${card.choice.page} of ${card.pages})` },
+			});
 			button.disabled = step < 0 ? card.choice.page <= 1 : card.choice.page >= card.pages;
 			button.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.stopPropagation(); });
 			button.addEventListener('click', (event) => {
@@ -392,6 +408,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		card.coverEl.addClass('is-loading');
 		card.choice.page = page;
 		card.openEl?.setText(`Open at page ${page}`);
+		card.openEl?.setAttribute('aria-label', `Open PDF at page ${page}`);
 		card.status = 'waiting';
 		card.pageControls?.querySelectorAll('button').forEach(button => { button.disabled = true; });
 		await this.fill(card, this.token, this.options());

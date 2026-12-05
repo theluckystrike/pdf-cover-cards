@@ -40,6 +40,9 @@ describe('ProValueCard CRO in PDF Cover Cards settings', () => {
 		const setting = new Setting(document.createElement('div'));
 		row.render(setting, {} as never);
 
+		expect(PRO_VALUE_HEADLINE).toBe('One $29 payment unlocks lifetime Pro across 278+ NoteMods plugins');
+		expect(PRO_VALUE_COMPARE_CTA_TEXT).toBe('Compare all 278+ Pro plugins');
+		expect(PRO_BRAT_CTA_TEXT).toBe('Install 141+ Bases and MCP plugins via BRAT');
 		expect(setting.settingEl.textContent).toContain(PRO_VALUE_HEADLINE);
 		const primaryCta = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primaryCta?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
