@@ -155,5 +155,16 @@ describe('concurrent cover fills', () => {
 		cardEl.dispatchEvent(left);
 		expect(left.defaultPrevented).toBe(true);
 		expect(changePage).toHaveBeenCalledWith(state, -1);
+
+		state.choice!.page = 2;
+		const end = new KeyboardEvent('keydown', { key: 'End', cancelable: true });
+		cardEl.dispatchEvent(end);
+		expect(end.defaultPrevented).toBe(true);
+		expect(changePage).toHaveBeenCalledWith(state, 1);
+
+		const home = new KeyboardEvent('keydown', { key: 'Home', cancelable: true });
+		cardEl.dispatchEvent(home);
+		expect(home.defaultPrevented).toBe(true);
+		expect(changePage).toHaveBeenCalledWith(state, -1);
 	});
 });

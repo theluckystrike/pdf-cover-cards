@@ -1,9 +1,9 @@
 {
 	"id": "pdf-cover-cards",
 	"name": "PDF Cover Cards",
-	"version": "1.5.13",
+	"version": "1.5.14",
 	"changes": [
-		"Added Left and Right arrow page turning on focused PDF cards and accessible ARIA labels on cards, toolbar buttons, and page controls."
+		"Added Home and End shortcuts on focused multi-page PDF cards to jump to the first or last page, and preserved button focus when stepping through pages."
 	],
 	"tip": "Add #page=N to a PDF link to show another page as the card cover.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. PDF Cover Cards is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

@@ -268,9 +268,17 @@ export class PdfCoverView extends BasesView implements HoverParent {
 				open(evt);
 				return;
 			}
-			if (evt.target === card && state.pages >= 2 && (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight')) {
-				evt.preventDefault();
-				void this.changePage(state, evt.key === 'ArrowRight' ? 1 : -1);
+			if (evt.target === card && state.pages >= 2 && state.choice) {
+				if (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight') {
+					evt.preventDefault();
+					void this.changePage(state, evt.key === 'ArrowRight' ? 1 : -1);
+				} else if (evt.key === 'Home') {
+					evt.preventDefault();
+					void this.changePage(state, 1 - state.choice.page);
+				} else if (evt.key === 'End') {
+					evt.preventDefault();
+					void this.changePage(state, state.pages - state.choice.page);
+				}
 			}
 		});
 		if (choice) state.openEl = openPdfButton(body, choice, (c, newLeaf) => void openPdfAt(this.app, c, newLeaf));
@@ -382,7 +390,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		for (const [step, label] of [[-1, 'Previous page'], [1, 'Next page']] as const) {
 			const button = controls.createEl('button', {
 				text: label,
-				attr: { type: 'button', 'aria-label': `${label} (page ${card.choice.page} of ${card.pages})` },
+				attr: { type: 'button', 'data-step': String(step), 'aria-label': `${label} (page ${card.choice.page} of ${card.pages})` },
 			});
 			button.disabled = step < 0 ? card.choice.page <= 1 : card.choice.page >= card.pages;
 			button.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.stopPropagation(); });
@@ -393,10 +401,19 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		}
 	}
 
+	private restorePageControlFocus(card: CardState, step: string): void {
+		const buttons = Array.from(card.pageControls?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+		const preferred = buttons.find((b) => b.getAttribute('data-step') === step && !b.disabled);
+		const fallback = buttons.find((b) => !b.disabled);
+		(preferred ?? fallback)?.focus();
+	}
+
 	async changePage(card: CardState, step: number): Promise<void> {
 		if (!this.cards.includes(card) || !card.slot || card.status !== 'drawn' || !card.choice) return;
 		const page = card.choice.page + step;
 		if (!Number.isInteger(page) || page < 1 || page > card.pages || page === card.choice.page) return;
+		const activeEl = card.coverEl.ownerDocument.activeElement;
+		const focusedStep = activeEl && card.pageControls?.contains(activeEl) ? activeEl.getAttribute('data-step') : null;
 		// The buttons and the wheel share the target. A wheel event during this draw moves the target on from here.
 		if (!card.turning) card.target = page;
 		const image = card.coverEl.querySelector('img');
@@ -412,6 +429,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		card.status = 'waiting';
 		card.pageControls?.querySelectorAll('button').forEach(button => { button.disabled = true; });
 		await this.fill(card, this.token, this.options());
+		if (focusedStep) this.restorePageControlFocus(card, focusedStep);
 	}
 
 	/**
