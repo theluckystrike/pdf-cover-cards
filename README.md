@@ -174,11 +174,11 @@ Plugin page: [pdf-cover-cards](https://notemods.com/plugins/pdf-cover-cards/).
 
 Report bugs and feature requests in this repository's GitHub issues.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Pdf Cover Cards.
-2. Open the Pdf Cover Cards settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Enable PDF Cover Cards under Community plugins and make sure the core Bases plugin is turned on.
+2. Open or create a base containing PDF files or notes linked to PDFs (such as `[[Report.pdf]]` or `[[Manual.pdf#page=3]]`), then add a "PDF covers" view from the base toolbar view menu.
+3. Click any card to open its note, select "Open at page N" to jump directly to that PDF page, or use "Previous page" and "Next page" to preview pages right on the card.
 
 ## Free and Pro comparison
 
@@ -193,3 +193,7 @@ Report bugs and feature requests in this repository's GitHub issues.
 - [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a custom Obsidian plugin or tailored vault workflow, check [NoteMods Custom](https://notemods.com/custom/) for a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For existing plugins across your vault, [NoteMods Pro](https://notemods.com/pro/) unlocks all 278+ NoteMods plugins for $9/mo monthly or $29 lifetime.
