@@ -6,7 +6,7 @@ It uses core Bases to select, filter and sort notes, and the PDF reader of Obsid
 
 <img src="https://raw.githubusercontent.com/theluckystrike/pdf-cover-cards/HEAD/docs/pdf-cover-cards.gif" alt="A library base shown as cards with PDF covers, then the PDF files as cards, then papers cropped to the top half" width="720">
 
-Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=pdf-cover-cards) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=pdf-cover-cards) on GitHub Sponsors.
+Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time) for lifetime access across all 278+ NoteMods plugins, or [$9/mo monthly](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring) (cancel anytime) on GitHub Sponsors.
 
 ## Quick start
 
@@ -144,12 +144,13 @@ No. It only reads them. The contact sheet export makes new PNG files. Saved cove
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and then $79.
+One sponsorship activates Pro in this plugin and across all 278+ NoteMods plugins. After 150 licenses sold, the founding tier is closed. Choose [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time) to own all 278+ NoteMods plugins forever (next tier $49, final $79), or choose [$9/mo monthly](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring) (cancel anytime) for access to all 278+ plugins plus every new Bases and MCP release.
 
 | Plan | Price | Included |
 | --- | --- | --- |
 | Free | $0 | Core features with no account required |
-| NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
+| NoteMods Pro lifetime | $29 once (next tier $49, then $79) | Pay once, own all 278+ NoteMods plugins forever |
+| NoteMods Pro monthly | $9/mo (cancel anytime) | All 278+ plugins plus every new Bases and MCP release |
 
 Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
@@ -188,6 +189,7 @@ Report bugs and feature requests in this repository's GitHub issues.
 | Activation method | None needed | Instant GitHub sign-in with no license keys |
 | Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
 
-- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time)
+- [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)

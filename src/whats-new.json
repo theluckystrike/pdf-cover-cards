@@ -1,9 +1,9 @@
 {
 	"id": "pdf-cover-cards",
 	"name": "PDF Cover Cards",
-	"version": "1.5.14",
+	"version": "1.5.15",
 	"changes": [
-		"Added Home and End shortcuts on focused multi-page PDF cards to jump to the first or last page, and preserved button focus when stepping through pages."
+		"Updated the Pro settings card to show both direct GitHub Sponsors options ($29 lifetime one-time and $9/mo recurring, cancel anytime) with accessible labels."
 	],
 	"tip": "Add #page=N to a PDF link to show another page as the card cover.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. PDF Cover Cards is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",
