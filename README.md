@@ -40,6 +40,8 @@ Add `#page=N` to a link to show another page, for example `[[Manual.pdf#page=3]]
 
 Each card with a PDF has an "Open at page N" button that opens the PDF at the page that the card shows. Ctrl-click (Cmd-click on macOS) the button to open the PDF in a new tab.
 
+Use the "Copy link" button beside it, or press `c` on a focused PDF card, to copy a `[[File.pdf#page=N]]` wikilink for the page currently displayed. Run the command "Copy all PDF page links in this view" to copy a Markdown bullet list for every PDF card in the view.
+
 <img src="https://raw.githubusercontent.com/theluckystrike/pdf-cover-cards/HEAD/docs/open-at-page.png" alt="Library cards, each with an Open at page 1 button under the author and the year" width="720">
 
 ### Browse PDF pages on a card

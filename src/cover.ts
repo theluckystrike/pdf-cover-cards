@@ -456,3 +456,14 @@ export function turnTarget(page: number, step: number, pages: number): number {
 	const to = from + (Number.isInteger(step) ? step : 0);
 	return Math.min(last, Math.max(1, to));
 }
+
+/** Wikilink to a specific PDF page, for example `[[Paper.pdf#page=3]]`. */
+export function pdfPageLink(choice: CoverTarget): string {
+	const page = Number.isInteger(choice.page) && choice.page >= 1 ? choice.page : 1;
+	return `[[${choice.path}#page=${page}]]`;
+}
+
+/** Markdown bullet list of PDF page links for every PDF card in a view. */
+export function formatViewPdfLinks(choices: readonly CoverTarget[]): string {
+	return choices.map((choice) => `- ${pdfPageLink(choice)}`).join('\n');
+}

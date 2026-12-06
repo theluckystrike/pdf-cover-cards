@@ -1,7 +1,7 @@
 import { Notice, Plugin, normalizePath, type App, type TFile } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
-import { sheetLayout, sheetParts } from './cover';
+import { formatViewPdfLinks, sheetLayout, sheetParts, type CoverChoice } from './cover';
 import { SPONSORS, bindPro, isPro, resetPro } from './pro';
 import { coverImage } from './image';
 import { CoverRenderer } from './render';
@@ -69,6 +69,16 @@ export default class PdfCoverCardsPlugin extends Plugin {
 			},
 		});
 		this.addCommand({
+			id: 'copy-pdf-links',
+			name: 'Copy all PDF page links in this view',
+			checkCallback: (checking) => {
+				const view = this.targetView();
+				if (!view || !view.cards.some((c) => c.choice !== null)) return false;
+				if (!checking) void this.copyViewPdfLinks(view);
+				return true;
+			},
+		});
+		this.addCommand({
 			id: 'clear-saved-covers',
 			name: 'Clear saved covers',
 			callback: async () => {
@@ -124,6 +134,25 @@ export default class PdfCoverCardsPlugin extends Plugin {
 	targetView(): PdfCoverView | null {
 		const open = [...this.views].filter((v) => v.cards.length > 0);
 		return open.find((v) => v.isActive()) ?? open[open.length - 1] ?? null;
+	}
+
+	/** Copies a Markdown bullet list of `[[path#page=N]]` links for every PDF card in the view. */
+	async copyViewPdfLinks(view: PdfCoverView, writeText?: (text: string) => Promise<void>): Promise<number> {
+		const choices = view.cards.map((c) => c.choice).filter((c): c is CoverChoice => c !== null);
+		if (choices.length === 0) {
+			new Notice('No PDF covers in this view.');
+			return 0;
+		}
+		const text = formatViewPdfLinks(choices);
+		try {
+			const writer = writeText ?? ((value: string) => navigator.clipboard.writeText(value));
+			await writer(text);
+			new Notice(`Copied ${choices.length} PDF page ${choices.length === 1 ? 'link' : 'links'}.`);
+			return choices.length;
+		} catch {
+			new Notice('Could not copy the PDF page links.');
+			return 0;
+		}
 	}
 
 	/**

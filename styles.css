@@ -71,8 +71,15 @@
 	box-shadow: var(--shadow-s);
 }
 
-.pdf-cover-card-open-pdf {
-	margin: var(--size-2-2) var(--size-2-3);
+.pdf-cover-card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-1);
+	margin: var(--size-2-2) 0 0;
+}
+
+.pdf-cover-card-open-pdf,
+.pdf-cover-card-copy-link {
 	align-self: flex-start;
 	font-size: var(--font-ui-smaller);
 }

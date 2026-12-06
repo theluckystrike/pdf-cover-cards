@@ -1,9 +1,10 @@
 {
 	"id": "pdf-cover-cards",
 	"name": "PDF Cover Cards",
-	"version": "1.5.15",
+	"version": "1.6.0",
 	"changes": [
-		"Updated the Pro settings card to show both direct GitHub Sponsors options ($29 lifetime one-time and $9/mo recurring, cancel anytime) with accessible labels."
+		"Added a Copy link button on every PDF card (and the C shortcut on a focused card) to copy a [[File.pdf#page=N]] wikilink for the page currently shown.",
+		"Added the Copy all PDF page links in this view command to copy a Markdown bullet list of every PDF card link at its current page."
 	],
 	"tip": "Add #page=N to a PDF link to show another page as the card cover.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. PDF Cover Cards is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

@@ -1,5 +1,5 @@
-import { BasesView, Keymap, TFile, setIcon, type App, type BasesAllOptions, type PaneType, type BasesEntry, type BasesPropertyId, type HoverParent, type HoverPopover, type QueryController } from 'obsidian';
-import { barText, cardStatuses, chooseCover, chooseImage, imageAspect, pagesLabel, turnTarget, wheelGesture, type CoverChoice, type Crop, type WheelGesture } from './cover';
+import { BasesView, Keymap, Notice, TFile, setIcon, type App, type BasesAllOptions, type PaneType, type BasesEntry, type BasesPropertyId, type HoverParent, type HoverPopover, type QueryController } from 'obsidian';
+import { barText, cardStatuses, chooseCover, chooseImage, imageAspect, pagesLabel, pdfPageLink, turnTarget, wheelGesture, type CoverChoice, type Crop, type WheelGesture } from './cover';
 import { coverImage, decodeImage } from './image';
 import { FREE_MAX_COVERS, canPitchPro, isPro, onProChange, proGoUrl, proNotice } from './pro';
 import type PdfCoverCardsPlugin from './main';
@@ -40,6 +40,37 @@ export function openPdfButton(parent: HTMLElement, choice: CoverChoice, open: (c
 	return button;
 }
 
+/** Copies a wikilink to the current PDF page (`[[File.pdf#page=N]]`) and notifies the user. */
+export async function copyPdfLink(choice: CoverChoice, writeText?: (text: string) => Promise<void>): Promise<boolean> {
+	const link = pdfPageLink(choice);
+	try {
+		const writer = writeText ?? ((text: string) => navigator.clipboard.writeText(text));
+		await writer(link);
+		new Notice(`Copied ${link}`);
+		return true;
+	} catch {
+		new Notice('Could not copy the PDF page link.');
+		return false;
+	}
+}
+
+/** Adds the "Copy link" button for the current PDF page. Its click and Enter key stay on the button. */
+export function copyPdfLinkButton(parent: HTMLElement, choice: CoverChoice, copy: (choice: CoverChoice) => void): HTMLButtonElement {
+	const button = parent.createEl('button', {
+		cls: 'pdf-cover-card-copy-link',
+		text: 'Copy link',
+		attr: { type: 'button', 'aria-label': `Copy link to page ${choice.page}` },
+	});
+	button.addEventListener('keydown', (evt) => {
+		if (evt.key === 'Enter') evt.stopPropagation();
+	});
+	button.addEventListener('click', (evt) => {
+		evt.stopPropagation();
+		copy(choice);
+	});
+	return button;
+}
+
 /** One card as drawn: its note, its cover choice and the element that holds the cover. */
 export interface CardState {
 	file: TFile;
@@ -47,8 +78,12 @@ export interface CardState {
 	/** Vault path of the image cover, when the card has no PDF and "Show images when there is no PDF" is on. */
 	image: string | null;
 	coverEl: HTMLElement;
+	/** The card body element that holds title, properties, actions and page controls. */
+	bodyEl?: HTMLElement;
 	/** The "Open at page N" button, when the card has a PDF. */
 	openEl?: HTMLButtonElement;
+	/** The "Copy link" button, when the card has a PDF. */
+	copyEl?: HTMLButtonElement;
 	pageControls?: HTMLElement;
 	/** True when this card is within the cover limit. */
 	slot: boolean;
@@ -252,6 +287,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 			}
 		} else coverEl.addClass('is-loading');
 		const body = card.createDiv({ cls: 'pdf-cover-card-body' });
+		state.bodyEl = body;
 		body.createDiv({ cls: 'pdf-cover-card-title', text: title });
 		for (const p of order) {
 			const v = entry.getValue(p);
@@ -268,20 +304,31 @@ export class PdfCoverView extends BasesView implements HoverParent {
 				open(evt);
 				return;
 			}
-			if (evt.target === card && state.pages >= 2 && state.choice) {
-				if (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight') {
+			if (evt.target === card && state.choice) {
+				if ((evt.key === 'c' || evt.key === 'C') && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
 					evt.preventDefault();
-					void this.changePage(state, evt.key === 'ArrowRight' ? 1 : -1);
-				} else if (evt.key === 'Home') {
-					evt.preventDefault();
-					void this.changePage(state, 1 - state.choice.page);
-				} else if (evt.key === 'End') {
-					evt.preventDefault();
-					void this.changePage(state, state.pages - state.choice.page);
+					void copyPdfLink(state.choice);
+					return;
+				}
+				if (state.pages >= 2) {
+					if (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight') {
+						evt.preventDefault();
+						void this.changePage(state, evt.key === 'ArrowRight' ? 1 : -1);
+					} else if (evt.key === 'Home') {
+						evt.preventDefault();
+						void this.changePage(state, 1 - state.choice.page);
+					} else if (evt.key === 'End') {
+						evt.preventDefault();
+						void this.changePage(state, state.pages - state.choice.page);
+					}
 				}
 			}
 		});
-		if (choice) state.openEl = openPdfButton(body, choice, (c, newLeaf) => void openPdfAt(this.app, c, newLeaf));
+		if (choice) {
+			const actions = body.createDiv({ cls: 'pdf-cover-card-actions' });
+			state.openEl = openPdfButton(actions, choice, (c, newLeaf) => void openPdfAt(this.app, c, newLeaf));
+			state.copyEl = copyPdfLinkButton(actions, choice, (c) => void copyPdfLink(c));
+		}
 		card.addEventListener('mouseover', (event) => {
 			this.app.workspace.trigger('hover-link', { event, source: VIEW_ID, hoverParent: this, targetEl: card, linktext: file.path, sourcePath: '' });
 		});
@@ -328,6 +375,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 				card.choice.page = cover.page;
 				card.openEl?.setText(`Open at page ${cover.page}`);
 				card.openEl?.setAttribute('aria-label', `Open PDF at page ${cover.page}`);
+				card.copyEl?.setAttribute('aria-label', `Copy link to page ${cover.page}`);
 			}
 			this.drawPageControls(card);
 		} catch (e) {
@@ -384,8 +432,9 @@ export class PdfCoverView extends BasesView implements HoverParent {
 	/** Browse a drawn card without changing its source note or PDF. */
 	private drawPageControls(card: CardState): void {
 		card.pageControls?.remove();
-		if (card.pages < 2 || !card.openEl?.parentElement || !card.choice) return;
-		const controls = card.openEl.parentElement.createDiv({ cls: 'pdf-cover-card-navigation', attr: { role: 'group', 'aria-label': 'PDF page navigation' } });
+		const host = card.bodyEl ?? card.openEl?.parentElement;
+		if (card.pages < 2 || !host || !card.choice) return;
+		const controls = host.createDiv({ cls: 'pdf-cover-card-navigation', attr: { role: 'group', 'aria-label': 'PDF page navigation' } });
 		card.pageControls = controls;
 		for (const [step, label] of [[-1, 'Previous page'], [1, 'Next page']] as const) {
 			const button = controls.createEl('button', {
@@ -426,6 +475,7 @@ export class PdfCoverView extends BasesView implements HoverParent {
 		card.choice.page = page;
 		card.openEl?.setText(`Open at page ${page}`);
 		card.openEl?.setAttribute('aria-label', `Open PDF at page ${page}`);
+		card.copyEl?.setAttribute('aria-label', `Copy link to page ${page}`);
 		card.status = 'waiting';
 		card.pageControls?.querySelectorAll('button').forEach(button => { button.disabled = true; });
 		await this.fill(card, this.token, this.options());
